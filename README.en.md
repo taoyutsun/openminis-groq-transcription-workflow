@@ -2,6 +2,37 @@
 
 [繁體中文](README.md) | English
 
+## Choose a workflow (v0.3.0)
+
+| Use case | Script | Output |
+| --- | --- | --- |
+| Plain-text transcripts with OpenAI API credits | [`openai/openai_workflow.py`](openai/) | Original-language TXT from `gpt-transcribe`; optional Traditional Chinese Markdown summary via Codex OAuth and GPT-6.1 Sol |
+| Timestamped SRT subtitles | `groq_workflow.py` | Groq Whisper SRT and timestamped transcripts with optional Traditional Chinese summaries; existing commands still work |
+
+### OpenAI: TXT transcripts and Codex OAuth summaries
+
+1. Copy the release's `openai/` directory to a shared location Open Minis can read. Set your own `OPENAI_API_KEY` in the app's environment settings. The workflow needs Python and either FFmpeg (with ffprobe) or SoX.
+2. For summaries, enable **Available in Agent Loop** for **GPT-6.1 Sol** under **Codex OAuth**. Run `minis-model-use list` to find your own `entry_id` ending in `/gpt-6.1-sol` and set it as `MINIS_CODEX_SOL_ENTRY`, or pass it as `--summary-model-entry`. You do not need to retrieve the OAuth token. Transcription-only mode does not need Codex.
+3. In the Open Minis terminal, change into the `openai/` directory and run:
+
+```sh
+# Check the Agent Loop configuration without calling the model
+python3 openai_workflow.py --check-summary-model
+# Preview without uploading or setting up a model first
+python3 openai_workflow.py --dry-run
+# Transcribe and summarize one file
+python3 openai_workflow.py --file 'sample.m4a'
+# Transcribe only; use --summary-only to summarize a verified existing TXT
+python3 openai_workflow.py --file 'sample.m4a' --transcribe-only
+```
+
+The default input is `/var/minis/shared/錄音輸入` and output is `/var/minis/shared/錄音逐字稿/OpenAI`. Use `--source` to point to a recorder app's mounted folder and `--output` to choose a different destination. The workflow defaults to four-minute chunks. Rerunning with the same options reuses verified chunks. Check `quality_report.json` for audio ranges that returned blank results; these are not subtitle timestamps. An all-blank run is not marked complete, and a truncated or incomplete bridge result cannot overwrite a prior summary.
+
+Audio goes to the OpenAI API. Only transcript text is sent to the selected Codex OAuth model for summaries, which are metered separately. This flow is adapted from the iPhone workflow. The public package was verified with offline tests, not with live credentials or a physical Android device. See [OpenAI workflow notes](docs/OPENAI.md) for details.
+
+## Groq: Existing timestamped workflow
+
+
 Run Python scripts in the Open Minis Linux environment to read a folder of audio files. Groq Whisper produces original-language SRT and timestamped transcripts, then an app-authorized model generates Traditional Chinese Markdown summaries. Version 0.2.1 supports both iOS and Android bridge formats. GPT-6-Sol remains the default; you can explicitly select another exposed text model. Groq text summaries remain an explicitly selected alternative.
 
 Sources can include recordings exported from iPhone Voice Memos, folders exposed by third-party recording apps, or accessible Android recording folders. The scripts share the same options across these sources; no recording app name or Android vendor path is hardcoded.
@@ -12,7 +43,7 @@ For long jobs, keep Open Minis in the foreground. On iPhone, you can also enable
 
 ## Test status
 
-The public version is `0.2.1`, with 67 offline tests passing on both Windows and Ubuntu WSL. Tests cover both bridge formats, draft reruns, and batch result states. A friend's modified private Android version reportedly worked and informed these compatibility changes; that is not physical-device validation of this public version. The author's private iPhone long-recording experience is described separately in [test coverage](docs/TESTING.md).
+The existing Groq workflow was verified in `0.2.1`, with 67 offline tests passing on both Windows and Ubuntu WSL. Tests cover both bridge formats, draft reruns, and batch result states. A friend's modified private Android version reportedly worked and informed these compatibility changes; that is not physical-device validation of this public version. The author's private iPhone long-recording experience is described separately in [test coverage](docs/TESTING.md).
 
 Offline regression tests and synthetic M4A/WAV audio tests are included. See [test coverage](docs/TESTING.md) for results and outstanding validation items. The supporting documents are currently in Traditional Chinese.
 

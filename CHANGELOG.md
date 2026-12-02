@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-02
+
+- 新增獨立 OpenAI 流程：gpt-transcribe 原語言 TXT、可選 GPT-6.1 Sol 繁中摘要（Codex OAuth），不產生 SRT。
+- 保留分段續跑、空白音段品質報告及摘要完整性檢查。公開版須自行指定模型項目，不帶作者識別碼或私人路徑。
+- 既有 Groq／SRT 腳本不變；中英文 README 更新選擇與設定方式。
+
 ## 0.2.1 — 2026-10-06
 
 - Groq 轉錄／摘要加入通用 workflow User-Agent，維持 TLS 驗證、端點限制及禁止重新導向；不宣稱這能解決所有 Android 連線問題。

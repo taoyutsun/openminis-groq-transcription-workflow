@@ -2,13 +2,17 @@
 
 ## 允許發布的內容
 
-五支 Python 程式、README、CHANGELOG、LICENSE、`.gitignore`、測試程式、這份文件與測試範圍說明。測試資料在暫存目錄自行產生，無須附上真實錄音或成果。
+Groq 流程程式、openai/ 下去識別化的流程程式、README、CHANGELOG、LICENSE、`.gitignore`、測試程式、這份文件與測試範圍說明。測試資料在暫存目錄自行產生，無須附上真實錄音或成果。
 
 完整開發對話只供作者撰文參考，不屬於公開專案；不複製、不匯入 Git 歷史、不包入 ZIP。公開文件使用示意檔名與通用目錄。
 
+## OpenAI 流程資料流
+
+音訊只送 OpenAI 官方轉錄 API。選用 Codex OAuth 摘要時，另外把逐字稿文字送到 Open Minis 中指定的模型；腳本不匯出 OAuth token。逐字稿、摘要、片段快取及空白片段品質報告存到你指定的本機／共享資料夾，不應提交至 Git。
+
 ## 不應發布的內容
 
-API Key、Token、環境設定、手機備份、錄音、逐字稿、SRT、摘要／待核對草稿、`*_摘要草稿設定_*.json`、`chunk_*.json`、`摘要進度.json`、`metadata.json`、真實診斷日誌、會話及供應商設定 ID、Windows／WSL 私人路徑。
+API Key、Token、環境設定、手機備份、錄音、逐字稿、SRT、摘要／待核對草稿、`*_摘要草稿設定_*.json`、`chunk_*.json`、`摘要進度.json`、`metadata.json`、quality_report.json、真實診斷日誌、會話及供應商設定 ID、Windows／WSL 私人路徑。
 
 `.gitignore` 是輔助，正式打包使用明確檔案清單。ignore 規則不能移除已進入 Git 歷史的檔案。
 

@@ -2,6 +2,37 @@
 
 繁體中文 | [English](README.en.md)
 
+## 選擇工作流程（v0.3.0）
+
+| 用途 | 執行檔 | 輸出 |
+| --- | --- | --- |
+| 不需要時間碼，想用 OpenAI API 點數轉錄 | [`openai/openai_workflow.py`](openai/) | `gpt-transcribe` 產生原語言 TXT；可用 Codex OAuth 的 GPT-6.1 Sol 產生繁中 Markdown |
+| 需要有時間碼的 SRT | `groq_workflow.py` | Groq Whisper 產生 SRT 與帶時間碼的逐字稿，可加繁中摘要；用法維持不變 |
+
+### OpenAI：TXT 逐字稿與 Codex OAuth 摘要
+
+1. 將發行包的 `openai/` 資料夾放進 Open Minis 可讀的共享位置，並在 App 的環境變數設定中加入自己的 `OPENAI_API_KEY`。需有 Python 與 FFmpeg（含 ffprobe）或 SoX。
+2. 若要摘要，在 **Codex OAuth** 供應商的 **GPT-6.1 Sol** 啟用「Available in Agent Loop」。執行 `minis-model-use list`，找到自己的 `entry_id`（以 `/gpt-6.1-sol` 結尾），設為 `MINIS_CODEX_SOL_ENTRY`，也可用 `--summary-model-entry` 傳入。不需要取得 OAuth token。只轉錄不用設定 Codex。
+3. 在 Open Minis 終端切到 `openai/` 資料夾，執行：
+
+```sh
+# 確認 Agent Loop 的模型配置，不發出模型請求
+python3 openai_workflow.py --check-summary-model
+# 預覽，不上傳，也不需要先設定模型
+python3 openai_workflow.py --dry-run
+# 轉錄單檔並摘要
+python3 openai_workflow.py --file 'sample.m4a'
+# 只轉錄；已有本流程驗證完成的 TXT 則可用 --summary-only 補摘要
+python3 openai_workflow.py --file 'sample.m4a' --transcribe-only
+```
+
+預設讀取 `/var/minis/shared/錄音輸入`，輸出到 `/var/minis/shared/錄音逐字稿/OpenAI`。也可用 `--source` 指向錄音 App 的掛載資料夾，或用 `--output` 另選位置。預設每段 4 分鐘；中斷後以相同設定續跑，已驗證的片段不重傳。若有空白辨識片段，請查看 `quality_report.json` 所列的音訊範圍；這不是字幕時間碼。全空白不標記完成，模型橋接回報摘要截斷或不完整也不會覆蓋既有摘要。
+
+音訊送往 OpenAI API，摘要只送逐字稿給選定的 Codex OAuth 模型，兩者分開計量。OpenAI 流程源自 iPhone 使用版；這次公開包以模擬測試驗證，未以真實金鑰或 Android 真機重跑。更多細節見 [OpenAI 流程說明](docs/OPENAI.md)。
+
+## Groq：保留 SRT 的原有流程
+
+
 在 Open Minis 的 Linux 環境執行 Python 腳本，讀取你指定的音檔資料夾，透過 Groq Whisper 產生原語言 SRT 與帶時間戳的逐字稿，再呼叫 App 已授權的模型產生繁體中文 Markdown 摘要。v0.2.1 整合 iOS／Android 模型橋接格式；預設推薦 GPT-6-Sol，也可明確指定自己開放的文字模型。Groq 文字模型保留為明確選擇的備案。
 
 來源可以是 iPhone「語音備忘錄」匯出的檔案、第三方錄音 App 開放的資料夾，或 Android 可存取的錄音資料夾。腳本使用同一套參數，無須寫死錄音 App 名稱或 Android 品牌路徑。
@@ -12,7 +43,7 @@
 
 ## 測試狀態
 
-本公開版為 `0.2.1`。Windows／Ubuntu WSL 各通過 67 項離線測試，涵蓋雙平台格式、草稿重跑及批次結果狀態。朋友回報修改過的私人 Android 版本可以使用，是本次相容性改善的依據；不代表這份公開版已完成雙平台真機驗證。作者私人 iPhone 版的長錄音成功紀錄另見 [測試範圍](docs/TESTING.md)。
+原有 Groq 流程在 `0.2.1` 已於 Windows／Ubuntu WSL 各通過 67 項離線測試，涵蓋雙平台格式、草稿重跑及批次結果狀態。朋友回報修改過的私人 Android 版本可以使用，是本次相容性改善的依據；不代表這份公開版已完成雙平台真機驗證。作者私人 iPhone 版的長錄音成功紀錄另見 [測試範圍](docs/TESTING.md)。
 
 本版附有離線回歸測試與合成 M4A／WAV 音訊測試；測試結果及待驗證項目見 [測試範圍](docs/TESTING.md)。
 
